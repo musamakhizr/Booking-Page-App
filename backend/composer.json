@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "portfolio/booking-api",
     "type": "project",
-    "license": "proprietary",
+    "license": "MIT",
     "description": "Booking API for a small salon. The database itself refuses a double booking.",
     "keywords": [
         "booking",
