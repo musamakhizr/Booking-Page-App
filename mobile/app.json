@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Booking Page",
+    "slug": "booking-page",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffe3ee",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.portfolioapps.bookingpage"
+    },
+    "android": {
+      "package": "com.portfolioapps.bookingpage",
+      "adaptiveIcon": {
+        "backgroundColor": "#e0186c",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
