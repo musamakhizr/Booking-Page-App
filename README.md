@@ -2,19 +2,50 @@
 
 Customers pick a free time at the salon. Nobody can take a time twice.
 
-<img src="docs/screenshots/booking.png" width="260" alt="Choosing a time"> <img src="docs/screenshots/booked.png" width="260" alt="After booking"> 
+<img src="docs/screenshots/booking.png" width="200" alt="Choosing a time"> <img src="docs/screenshots/confirm.png" width="200" alt="The last look before booking"> <img src="docs/screenshots/booked.png" width="200" alt="After booking"> <img src="docs/screenshots/visits.png" width="200" alt="My visits">
+
+<img src="docs/screenshots/welcome.png" width="200" alt="Welcome"> <img src="docs/screenshots/loading.png" width="200" alt="While the times are loading"> <img src="docs/screenshots/no-connection.png" width="200" alt="Without a connection"> <img src="docs/screenshots/offline.png" width="200" alt="When the connection breaks while booking">
+
+<img src="docs/screenshots/booking-dark.png" width="200" alt="Choosing a time in the dark theme"> <img src="docs/screenshots/settings.png" width="200" alt="Settings in the dark theme">
+
+## How it works
+
+```mermaid
+flowchart TD
+  open["Open the app"] --> ask["Ask the server for services and free times"]
+  ask --> reach{"Does it answer?"}
+  reach -- "no" --> retry["Say so, and offer to try again"] --> ask
+  reach -- "yes" --> choose["Choose a service, a day and a time"]
+  choose --> look["Last look, and the name"]
+  look --> send["Send the booking"]
+  send --> free{"Is the time still free?"}
+  free -- "taken by someone else" --> other["Say so, and show the new times"] --> choose
+  free -- "no answer" --> unsure["Say that it is not certain, and check the times"] --> ask
+  free -- "yes" --> saved[("Database of the salon: one booking for each time")]
+  saved --> done["You are booked: share the details"]
+  done --> visits["My visits, remembered on this phone"]
+  saved --> salon["The salon sees its list with one command"]
+```
+
+The server decides. Two people can press the button in the same second, and the database still gives the time to only one of them.
 
 ## What it does
 
-- Show the services with prices.
-- Offer the next five days, and each hour from 11 to 7.
-- Show taken times differently, and make them impossible to press.
-- Book with a name and one button.
-- Confirm the booking clearly.
+For the customer, in the app:
+
+- Show the services with prices, the next five days with the number of free times, and each hour from 11 to 7.
+- Cross out taken times, and make them impossible to press.
+- Show service, day, time and price once more, then book with a name and one button.
+- Confirm the booking clearly, and share the details with a friend.
 - Never give one time to two people.
-- Tell the truth when the connection fails.
+- Tell the truth when the connection fails, and offer another try.
+- Remember the visits that were booked with this phone.
+- Light and dark theme.
+
+For the salon, on the server:
+
+- See who comes when, with one command. There is no page for the owner in the app.
 - Keep the names of customers private.
-- Let the salon see its bookings.
 
 **Server:** needed. Customers book from their own phones, so all phones must share one list of taken times.
 
@@ -66,17 +97,20 @@ This runs the API tests, with the double-booking tests.
 
 ## Built with
 
-React Native and Expo SDK 58, TypeScript, Laravel 13 and SQLite.
+React Native and Expo SDK 58, TypeScript, Expo Router, Reanimated, Gesture Handler, Laravel 13 and SQLite.
 
 ## Documents
 
 - [Requirements](docs/REQUIREMENTS.md): who it is for, what it must do and how each point is checked
 - [Architecture](docs/ARCHITECTURE.md): how the code is built, and why
+- [Privacy](docs/PRIVACY.md): what is saved, and where
+- [Changes](CHANGELOG.md): what is new in each version
 - [API](docs/API.md): the three addresses of the server
 
 ## Limits
 
 - A customer cannot cancel in the app. They must call the salon.
+- “My visits” is only on this phone. It does not learn when the salon changes or cancels a booking.
 - The salon has only a name. Before real use, add a phone number.
 - If the answer gets lost on the way, the app cannot tell whether the booking arrived. It asks the customer to check.
 - All phones behind one internet address share the limit of 10 bookings a minute.

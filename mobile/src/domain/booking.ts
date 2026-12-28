@@ -31,3 +31,19 @@ export function hasFreeSlot(day: Day): boolean {
 export function isFree(days: Day[], date: string, time: string): boolean {
   return days.find((day) => day.date === date)?.slots.find((slot) => slot.time === time)?.free ?? false;
 }
+
+export function freeTimes(day: Day): number {
+  return day.slots.filter((slot) => slot.free).length;
+}
+
+type PartOfDay = { title: string; slots: Slot[] };
+
+/** The times in the groups people think in. Empty groups are left out. */
+export function partsOfDay(slots: Slot[]): PartOfDay[] {
+  const from = (first: string, before: string) => slots.filter(({ time }) => time >= first && time < before);
+  return [
+    { title: 'Morning', slots: from('00:00', '12:00') },
+    { title: 'Afternoon', slots: from('12:00', '17:00') },
+    { title: 'Evening', slots: from('17:00', '24:00') },
+  ].filter((part) => part.slots.length > 0);
+}

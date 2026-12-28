@@ -6,11 +6,13 @@ The app shows what the server knows, and sends bookings to it. The server keeps 
 
 ```
 mobile/
-  App.tsx            fonts, and first screen
-  src/domain/        the rules and sums, as plain functions with tests
+  src/app/           the pages and tabs (Expo Router), one short file for each address
+  src/brand.ts       name and colours of the app
+  src/domain/        days, times and visits: plain functions with tests
   src/api/           talks to the server
+  src/data/          the visits this phone remembers
   src/features/      the screens and their parts
-  src/ui/            buttons, fields and cards in the look of the app
+  src/kit/           colours, motion and components, the same in all my apps
 backend/
   config/salon.php   name, time zone, opening times and limits
   app/Salon/         the days and times on offer
@@ -22,7 +24,7 @@ backend/
 The parts depend on each other in one direction:
 
 ```
-features  ->  api  ->  domain        (phone)
+features  ->  api, data  ->  domain   (phone)
 controllers  ->  models  ->  SQLite   (server)
 ```
 
@@ -50,9 +52,29 @@ Validation, rate limits, migrations and tests are built in. One small salon writ
 
 Booking must be fast. The price is that anyone can book any name, so there is a limit for each address.
 
-### The look is part of the app
+### One kit for all screens
 
-The files in `src/ui` are small and belong to this app alone. A shared library would tie projects together that have nothing else in common.
+`src/kit` has the colours, motion, buttons, sheets, charts, the welcome pages and the settings. It is developed in a project of its own and copied into the app, so this repository works alone. Nothing in the kit knows this app: colours come from `src/brand.ts`. Every pair of text and background colour is tested for a contrast of 4.5 to 1, in the light and the dark theme.
+
+### Motion explains, it does not decorate
+
+A sheet follows the finger, a new row fades in, a bar grows to its value. Movement runs on the UI thread with Reanimated and takes about a quarter of a second. When the phone asks for less motion, there is less motion.
+
+### The phone remembers, the salon decides
+
+“My visits” is a convenience: a short list of what was booked from this phone. Nothing is worked out from it, and deleting it cancels nothing. Only the server knows which times are free. So a visit is written down only after the server has answered 201.
+
+### No tables on the phone
+
+The phone keeps only a few small texts: light or dark, the list of visits, and that the welcome pages were seen. They are in the key-value store of `expo-sqlite`. The parts of the kit for tables and backups are not used here.
+
+### Old times are shown as old
+
+When a refresh fails, the page keeps the last times and says that they may be old, with a button to try again. An empty page would help nobody, and the server checks every booking anyway.
+
+### The name is asked last, in a sheet
+
+Choosing costs nothing, so nobody has to type before they have found a time. The sheet shows everything once more, and its button says what will happen.
 
 ## Changing the database
 

@@ -1,4 +1,4 @@
-import { dayOfMonth, displayTime, hasFreeSlot, isFree, weekday, type Day } from '../booking';
+import { dayOfMonth, displayTime, freeTimes, hasFreeSlot, isFree, partsOfDay, weekday, type Day } from '../booking';
 
 test.each([
   ['11:00', '11:00'],
@@ -25,4 +25,15 @@ test('knows which times are free', () => {
   expect(isFree(days, '2027-01-05', '11:00')).toBe(false);
   expect(isFree(days, '2027-01-09', '11:00')).toBe(false);
   expect(days.map(hasFreeSlot)).toEqual([true, false]);
+});
+
+test('counts the free times and puts them in groups', () => {
+  expect(days.map(freeTimes)).toEqual([1, 0]);
+  const slots = ['11:00', '12:00', '16:00', '17:00'].map((time) => ({ time, free: true }));
+  expect(partsOfDay(slots).map((part) => [part.title, part.slots.map(({ time }) => time)])).toEqual([
+    ['Morning', ['11:00']],
+    ['Afternoon', ['12:00', '16:00']],
+    ['Evening', ['17:00']],
+  ]);
+  expect(partsOfDay(slots.slice(3)).map(({ title }) => title)).toEqual(['Evening']);
 });
